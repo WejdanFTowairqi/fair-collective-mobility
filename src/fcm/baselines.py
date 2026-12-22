@@ -1,4 +1,4 @@
-"""Baselines: selfish choice and a centralized full-information optimizer."""
+"""Baselines: selfish choice and a centralized coordinate-descent baseline with full information."""
 from __future__ import annotations
 
 import numpy as np
