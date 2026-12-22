@@ -62,10 +62,10 @@ discomfort (lower is better) as α grows. Decentralized method, 10 seeds:
 - But about **two riders lose for every one who gains**: central riders' discomfort
   rises 38%. Of the narrowing of the peripheral–central gap, 57% comes from central
   riders getting worse and only 43% from peripheral riders getting better.
-- The centralized baseline shows the same pattern (central 0.189 → 0.262, peripheral
-  0.401 → 0.366), so this is a property of the **objective**, not of decentralization.
-  An SD-based fairness term rewards any narrowing of the spread, including the
-  harmful kind.
+- The centralized baseline shows the same qualitative pattern (central 0.189 → 0.262,
+  peripheral 0.401 → 0.366), suggesting that the effect is associated with the
+  **fairness objective** rather than decentralization alone. An SD-based fairness term
+  rewards any narrowing of the spread, including the harmful kind.
 
 This is the open problem the PhD proposal builds on: designing decentralized
 objectives and protocols that reduce inequality *without* levelling down — for
@@ -95,8 +95,8 @@ J = (1 − α − β) · inefficiency  +  α · unfairness  +  β · discomfort
 
 This efficiency / fairness / comfort trade-off follows the formulation studied in
 EPOS-family collective learning [1–4]. Unfairness is computed from two running sums
-(Σc and Σc²), so it can be evaluated from aggregates without revealing anyone's cost —
-the same observation made in [4].
+(Σc and Σc²), so it can be evaluated from aggregate statistics without centrally
+collecting individual costs — the same observation made in [4].
 
 ## The algorithm (simplified, I-EPOS-inspired)
 
