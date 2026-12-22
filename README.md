@@ -4,9 +4,9 @@
 
 A small research prototype that asks one question:
 
-> Can many self-interested agents coordinate a shared resource *without* a central
-> planner seeing their personal data — and can we control *who* pays the price of
-> coordination?
+> Can decentralized multi-agent systems achieve fairness **without levelling down**
+> individual welfare — that is, by lifting the worst-off rather than by pulling
+> everyone else down — while no central planner sees anyone's personal data?
 
 The application is a campus bike / e-scooter fleet: riders choose where and when to
 pick up a vehicle, and the operator wants demand to match the fleet. The method is
@@ -39,6 +39,36 @@ Means over 10 seeds; standard deviations are in `results/tradeoff.csv`.
    51% and the peripheral–central gap by 57%, while mismatch stays flat and mean
    discomfort rises by 14%.
 4. From α ≈ 0.3, the coordinated outcome is **fairer than no coordination at all**.
+5. **But part of that fairness is levelling down** (next section).
+
+## Who pays for fairness? A levelling-down check
+
+Levelling down [5] means reaching a more equal outcome by making better-off people
+worse off rather than making the worse-off better off. A lower unfairness score alone
+cannot tell these apart, so `experiments/levelling_down.py` follows each rider's own
+discomfort (lower is better) as α grows. Decentralized method, 10 seeds:
+
+| Fairness weight α | Central riders | Peripheral riders | Worst-off rider | Worst-off 10% | Riders worse off than at α = 0 | Riders better off than at α = 0 |
+|---|---|---|---|---|---|---|
+| 0.0 | 0.194 | 0.415 | 0.587 | 0.506 | – | – |
+| 0.4 | 0.242 | 0.393 | 0.564 | 0.479 | 49% | 24% |
+| 0.7 | 0.267 | 0.361 | 0.475 | 0.421 | 55% | 24% |
+| *Selfish (reference)* | *0.138* | *0.336* | *0.435* | *0.387* | | |
+
+- The worst-off **do** gain: from α = 0 to 0.7, the worst-off rider's discomfort falls
+  19% and peripheral riders' falls 13%.
+- But about **two riders lose for every one who gains**: central riders' discomfort
+  rises 38%. Of the narrowing of the peripheral–central gap, 57% comes from central
+  riders getting worse and only 43% from peripheral riders getting better.
+- The centralized optimizer shows the same pattern (central 0.189 → 0.262, peripheral
+  0.401 → 0.366), so this is a property of the **objective**, not of decentralization.
+  An SD-based fairness term rewards any narrowing of the spread, including the
+  harmful kind.
+
+This is the open problem the PhD proposal builds on: designing decentralized
+objectives and protocols that reduce inequality *without* levelling down — for
+example by bounding how much any rider may lose, or by prioritising the worst-off
+directly. Full table with standard deviations: `results/levelling_down.csv`.
 
 ![Convergence](results/fig_convergence.png)
 
@@ -92,6 +122,7 @@ pip install -r requirements.txt
 python -m pytest -q                         # 8 tests, < 1 s
 python experiments/run_experiments.py       # ~1 min on a laptop; writes results/
 python experiments/run_experiments.py --quick
+python experiments/levelling_down.py        # who gains and who loses; ~1 min
 ```
 
 ```
@@ -99,7 +130,7 @@ src/fcm/scenario.py      synthetic campus, plans, discomfort, target
 src/fcm/objectives.py    inefficiency, unfairness, weighted cost
 src/fcm/collective.py    decentralized tree algorithm
 src/fcm/baselines.py     selfish and centralized baselines
-experiments/             reproduces every number and figure above
+experiments/             reproduces every number, table and figure above
 tests/                   unit and behaviour tests
 ```
 
@@ -140,6 +171,9 @@ tests/                   unit and behaviour tests
    3(2), pgae029, 2024. doi:10.1093/pnasnexus/pgae029
 4. J. Nikolić, M. K. Zuziak, E. Pournaras. *The Optimization Trilemma: Efficiency,
    Comfort and Fairness in Decentralized Multi-agent Coordination.* arXiv:2607.17311, 2026.
+5. B. Mittelstadt, S. Wachter, C. Russell. *The Unfairness of Fair Machine Learning:
+   Levelling Down and Strict Egalitarianism by Default.* Michigan Technology Law Review
+   30(1), 2024. arXiv:2302.02404
 
 ## About
 
