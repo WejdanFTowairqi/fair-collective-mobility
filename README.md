@@ -6,7 +6,8 @@ A small research prototype that asks one question:
 
 > Can decentralized multi-agent systems achieve fairness **without levelling down**
 > individual welfare — that is, by lifting the worst-off rather than by pulling
-> everyone else down — while no central planner sees anyone's personal data?
+> everyone else down — while coordinating through aggregate exchange rather than
+> centralized access to individual data?
 
 The application is a campus bike / e-scooter fleet: riders choose where and when to
 pick up a vehicle, and the operator wants demand to match the fleet. The method is
@@ -20,19 +21,20 @@ to a shared outcome (energy use, data sharing, staff or resource allocation).
 | Method | Fairness weight α | Supply–demand mismatch (1.0 = selfish) | Unfairness (SD of discomfort) | Mean discomfort | Peripheral − central gap |
 |---|---|---|---|---|---|
 | Selfish (no coordination) | – | 1.000 | 0.103 | 0.195 | 0.198 |
-| Centralized (sees all data) | 0.0 | 0.088 | 0.126 | 0.250 | 0.212 |
+| Centralized baseline (sees all data) | 0.0 | 0.088 | 0.126 | 0.250 | 0.212 |
 | **Decentralized (this repo)** | 0.0 | **0.077** | 0.130 | 0.257 | 0.221 |
-| Centralized (sees all data) | 0.4 | 0.066 | 0.098 | 0.280 | 0.156 |
+| Centralized baseline (sees all data) | 0.4 | 0.066 | 0.098 | 0.280 | 0.156 |
 | **Decentralized (this repo)** | 0.4 | **0.064** | **0.094** | 0.285 | **0.151** |
-| Centralized (sees all data) | 0.7 | 0.068 | 0.069 | 0.292 | 0.104 |
+| Centralized baseline (sees all data) | 0.7 | 0.068 | 0.069 | 0.292 | 0.104 |
 | **Decentralized (this repo)** | 0.7 | **0.067** | **0.064** | 0.294 | **0.095** |
 
 Means over 10 seeds; standard deviations are in `results/tradeoff.csv`.
 
 1. **Coordination removes about 92–94% of the supply–demand mismatch** compared with
    everyone acting alone.
-2. **The decentralized method matches the centralized optimizer** (within one standard
-   deviation on every metric) while each agent shares only aggregate sums.
+2. **The decentralized method performs within one standard deviation of the centralized
+   coordinate-descent baseline** on every reported metric, while each agent shares only
+   aggregate sums.
 3. **Coordination has a price, and fairness decides who pays it.** Without a fairness
    term (α = 0) the burden falls unevenly: unfairness rises above the selfish level and
    peripheral residents carry more of it. Raising α from 0 to 0.7 cuts unfairness by
@@ -60,7 +62,7 @@ discomfort (lower is better) as α grows. Decentralized method, 10 seeds:
 - But about **two riders lose for every one who gains**: central riders' discomfort
   rises 38%. Of the narrowing of the peripheral–central gap, 57% comes from central
   riders getting worse and only 43% from peripheral riders getting better.
-- The centralized optimizer shows the same pattern (central 0.189 → 0.262, peripheral
+- The centralized baseline shows the same pattern (central 0.189 → 0.262, peripheral
   0.401 → 0.366), so this is a property of the **objective**, not of decentralization.
   An SD-based fairness term rewards any narrowing of the spread, including the
   harmful kind.
@@ -113,7 +115,17 @@ faithful reimplementation; the reference implementation is the EPOS project's ow
 open-source code.
 
 Baselines: **selfish** (each rider takes their most comfortable plan) and
-**centralized** coordinate descent by a planner that sees every plan and cost.
+**centralized** coordinate descent by a planner that sees every plan and cost. This
+baseline is a strong local search, not a guaranteed global optimum.
+
+### Scope of this prototype
+
+This repository does not propose a new decentralized coordination algorithm. The
+tree-based mechanism is a deliberately simplified, teaching-scale implementation
+inspired by I-EPOS. The contribution of the prototype is diagnostic: it uses an
+I-EPOS-style setting to test whether dispersion-based fairness objectives can improve
+an aggregate fairness score through levelling down, and to motivate
+welfare-respecting alternatives for subsequent research.
 
 ## Run it
 
@@ -149,15 +161,16 @@ tests/                   unit and behaviour tests
 
 ## Next steps
 
-1. Replace synthetic demand with campus living-lab data (gate counts, timetable,
-   shuttle and parking records).
-2. Use language-model agents to turn riders' free-text constraints into candidate plans
-   ("I must reach building 8 by 9:00") and study whether that helps or harms fairness.
-3. Quantify information leakage of the aggregates and test differentially private
-   variants.
-4. Apply the same machinery to an institutional allocation problem (e.g., staff or
-   resource allocation in a university) where decisions affect people directly and
-   must be explainable.
+1. **Welfare-respecting fairness:** objectives that prioritise the worst-off
+   (prioritarian or leximin-style) or cap each agent's loss, compared with
+   dispersion-based terms on who gains and who loses.
+2. **Privacy:** quantify what the exchanged aggregates leak, then test differential
+   privacy and secure aggregation.
+3. **Real-world validation:** replace synthetic demand with campus data (gate counts,
+   timetables, shuttle and parking records).
+4. **Transfer:** apply the same machinery to an institutional allocation problem (e.g.,
+   staff or resource allocation in a university) where decisions affect people
+   directly and must be explainable.
 
 ## References
 
